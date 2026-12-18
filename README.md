@@ -121,3 +121,30 @@ Für mich ist es die Basis für `d5niel.de` und den News-Bereich auf `shadowunit
 - [Contributing](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [MIT](LICENSE) — gilt für Releases ab 24.10.2026. Ältere Stände/Commits davor bleiben unter GNU GPLv3.
+
+## 5-minute quickstart
+
+```bash
+git clone https://github.com/danielrosemann/forgecms.git
+cd forgecms
+cp .env.example .env
+docker compose up -d
+```
+Flask + MariaDB CMS. Note: never went live — treat as a learning project.
+
+## Supported tools and platforms
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white)
+![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=flat-square&logo=mariadb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+## Resources
+
+- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+- [Cheat sheet](cheat-sheet.md)
+
+## Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/forgecms&type=Date)](https://star-history.com/#danielrosemann/forgecms&Date)
