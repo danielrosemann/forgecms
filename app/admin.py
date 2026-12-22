@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from PIL import Image
 from . import db
 from .models import Post
+from .telemetry_producer import page_published, size_bucket
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 ALLOWED_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
@@ -109,6 +110,8 @@ def create_post():
         db.session.add(post)
         try:
             db.session.commit()
+            if post.status == Post.STATUS_PUBLISHED:
+                page_published(size_bucket(len(post.content or '')))
         except IntegrityError:
             db.session.rollback()
             flash('A post with a similar URL already exists. Please adjust the title.')
@@ -124,6 +127,7 @@ def edit_post(id):
     post = Post.query.get_or_404(id)
     
     if request.method == 'POST':
+        was_published = post.status == Post.STATUS_PUBLISHED
         try:
             _prepare_post_from_form(post)
         except ValueError as exc:
@@ -138,9 +142,11 @@ def edit_post(id):
                 except ValueError as exc:
                     flash(str(exc))
                     return render_template('admin/post_form.html', post=post)
-        
+
         try:
             db.session.commit()
+            if post.status == Post.STATUS_PUBLISHED and not was_published:
+                page_published(size_bucket(len(post.content or '')))
         except IntegrityError:
             db.session.rollback()
             flash('A post with a similar URL already exists. Please adjust the title.')
