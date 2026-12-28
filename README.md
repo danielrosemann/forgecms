@@ -1,150 +1,43 @@
- ForgeCMS
+# ForgeCMS
 
-> Flask Blog & CMS mit MariaDB – Auth, Draft/Scheduled/Published Workflow, Markdown und Media Uploads. Gebaut weil ich schon immer bloggen wollte, aber nie Zeit und kein Impressum hatte.
+A small self-hosted blog and CMS: Flask, MariaDB, Markdown, media uploads, and a real editorial workflow. Built because Daniel always wanted to blog, never had the time, and had no Impressum.
 
-**Stack:** Python 3.8+, Flask, SQLAlchemy, MariaDB 10.5+, Bootstrap 5, Docker
+**What you need:** Docker Engine 24+ with Compose v2 (recommended), or Python 3.8+ with MariaDB 10.5+.
 
-Ich wollte immer einen eigenen Blog statt WordPress – leicht, selbst gehostet, ohne Overhead. Am Ende ist es nie live gegangen, weil Zeit gefehlt hat und in Deutschland ohne Impressum direkt Abmahn-Risiko hast. Deshalb liegt es jetzt als Open-Source hier.
-
-### Was kann ForgeCMS?
-- User Registrierung & Login
-- Admin Content Verwaltung
-- Post Workflow: `draft`, `scheduled`, `published`, `archived`
-- Vorschau für unveröffentlichte Posts
-- SEO-freundliche Slugs, Bootstrap Responsive UI
-- Bild Uploads für Posts
-
-### Repo Aufbau
-- `app/` – Flask App (Blueprints, Models, App Factory)
-- `templates/` – Jinja2 Templates
-- `static/` – CSS & Uploads
-- `migrations/` – DB Migrationen inkl. `migrations/manual/` SQL
-- `wsgi.py` – WSGI Entrypoint
-- `Dockerfile` / `docker-compose.yml` – Single Server Deployment
-- `docker-compose.enterprise.yml` – Multi-Instance mit NGINX Loadbalancer
-- `docker/` – Container Helper & NGINX Config
-
-## Schnellstart mit Docker (empfohlen)
-
-### Voraussetzungen
-- Docker Engine 24+
-- Docker Compose v2+
-
-### 1) Environment
-```bash
-cp .env.example .env
-```
-Mindestens setzen:
-- `SECRET_KEY`
-- `DB_PASSWORD`
-- `DB_ROOT_PASSWORD`
-
-### 2) Default Mode – ein Linux Server
-Ein ForgeCMS Container + ein MariaDB Container.
+**Run it (one command):**
 
 ```bash
-docker compose up -d --build
+git clone https://github.com/danielrosemann/forgecms.git && cd forgecms && cp .env.example .env && docker compose up -d --build
+# open http://localhost:8000
 ```
 
-- ForgeCMS: `http://localhost:8000`
-- Persistente Daten: `mariadb_data` und `uploads_data` Volumes
+Set at least `SECRET_KEY`, `DB_PASSWORD` and `DB_ROOT_PASSWORD` in `.env` first. Stop with `docker compose down`.
 
-Stop:
-```bash
-docker compose down
-```
+**What actually runs today:** registration and login, admin content management, post workflow `draft → scheduled → published → archived`, preview for unpublished posts, SEO-friendly slugs, image uploads, responsive Bootstrap UI. Honest status: it never went live — no time, and in Germany a blog without an Impressum is a legal risk — so treat it as a learning project and a future base for `d5niel.de`, not a production CMS.
 
-### 3) Enterprise Mode – Multi-Instance
-Zwei ForgeCMS Instanzen hinter NGINX + ein MariaDB.
+## Start here (beginners)
 
-```bash
-docker compose -f docker-compose.enterprise.yml up -d --build
-```
+1. Start it with Docker as above. Containers wait for MariaDB; migrations run automatically.
+2. Create an admin user in `flask shell` (see below).
+3. Write a draft, preview it, publish it.
 
-- Einstieg: `http://localhost` (Port 80)
-- Backend: `forgecms-a`, `forgecms-b`
-- Shared Uploads Volume für beide Apps + NGINX
+Enterprise mode (two instances behind NGINX): `docker compose -f docker-compose.enterprise.yml up -d --build`, entry at `http://localhost`.
 
-Stop:
-```bash
-docker compose -f docker-compose.enterprise.yml down
-```
+Local without Docker: create a venv, `pip install -r requirements.txt`, create the MariaDB database and user, then `flask db upgrade && flask run` on `http://127.0.0.1:5000`.
 
-### Docker Hinweise
-- Container warten auf MariaDB bevor die App startet
-- Migrationen laufen automatisch beim Start (im Enterprise Mode nur `forgecms-a`)
-- `UPLOAD_FOLDER` default `static/uploads`, liegt im Volume
+## Repository layout
 
-## Lokal ohne Docker
+- `app/` — Flask app (blueprints, models, app factory)
+- `templates/` — Jinja2 templates · `static/` — CSS and uploads
+- `migrations/` — database migrations · `wsgi.py` — WSGI entrypoint
+- `Dockerfile` / `docker-compose.yml` — single-server deployment
 
-```bash
-git clone <repo-url>
-cd forgecms
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
+## Licence
 
-### MariaDB anlegen
-```sql
-CREATE DATABASE forgecms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'forgecms'@'localhost' IDENTIFIED BY 'dein_passwort';
-GRANT ALL PRIVILEGES ON forgecms.* TO 'forgecms'@'localhost';
-FLUSH PRIVILEGES;
-```
-
-```bash
-cp .env.example .env
-flask db upgrade
-flask run
-```
-Läuft auf `http://127.0.0.1:5000`.
-
-## Admin User anlegen
-```bash
-flask shell
-```
-```python
-from app import db
-from app.models import User
-
-admin = User(username='admin', email='admin@example.com', is_admin=True)
-admin.set_password('sicheres-passwort')
-db.session.add(admin)
-db.session.commit()
-```
-
-## Warum das Projekt noch relevant ist
-Für mich ist es die Basis für `d5niel.de` und den News-Bereich auf `shadowunity.de` – sobald Impressum geklärt ist. Kein WordPress, volle Kontrolle, MariaDB Erfahrung die ich eh täglich nutze. Und Docker-Ready für meinen "pure Docker statt Panel" Ansatz.
-
-## Lizenz & Community
-- [Contributing](CONTRIBUTING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
-- [MIT](LICENSE) — gilt für Releases ab 24.10.2026. Ältere Stände/Commits davor bleiben unter GNU GPLv3.
-
-## 5-minute quickstart
-
-```bash
-git clone https://github.com/danielrosemann/forgecms.git
-cd forgecms
-cp .env.example .env
-docker compose up -d
-```
-Flask + MariaDB CMS. Note: never went live — treat as a learning project.
-
-## Supported tools and platforms
-
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-000000?style=flat-square&logo=flask&logoColor=white)
-![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=flat-square&logo=mariadb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+MIT for releases from 2026-10-24, see [LICENSE](LICENSE). Older states remain GNU GPLv3.
 
 ## Resources
 
 - [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 - [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 - [Cheat sheet](cheat-sheet.md)
-
-## Star history
-
-[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/forgecms&type=Date)](https://star-history.com/#danielrosemann/forgecms&Date)
