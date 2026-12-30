@@ -5,8 +5,8 @@ services:
     environment:
       MARIADB_DATABASE: ${DB_NAME:-forgecms}
       MARIADB_USER: ${DB_USER:-forgecms}
-      MARIADB_PASSWORD: ${DB_PASSWORD:-forgecms-change-me}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-change-me}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set}
     volumes:
       - mariadb_data:/var/lib/mysql
     healthcheck:
@@ -32,7 +32,7 @@ services:
       FLASK_APP: app
       UPLOAD_FOLDER: ${UPLOAD_FOLDER:-static/uploads}
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - uploads_data:/app/static/uploads
 
