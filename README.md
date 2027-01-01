@@ -41,3 +41,8 @@ MIT for releases from 2026-10-24, see [LICENSE](LICENSE). Older states remain GN
 - [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 - [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
 - [Cheat sheet](cheat-sheet.md)
+
+---
+
+Built by Daniel Rosemann near Frankfurt. Issues and PRs welcome.
+Voluntary support only, no SLAs. — Daniel
